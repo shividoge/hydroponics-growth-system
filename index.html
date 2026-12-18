@@ -241,7 +241,7 @@ footer .wrap{display:flex;flex-direction:column;gap:12px}
     <div role="listitem"><b>6</b><span>Independent trials</span></div>
     <div role="listitem"><b>72<small>h</small></b><span>Climate log</span></div>
     <div role="listitem"><b>21<small>d</small></b><span>Growth cycle</span></div>
-    <div role="listitem"><b>4</b><span>Sensor channels</span></div>
+    <div role="listitem"><b>6</b><span>Sensors on the logger</span></div>
   </div>
 </div>
 
@@ -589,7 +589,7 @@ const PARTS={
  frame:{n:'System structure',short:'Frame',tag:'Printed stand',lines:['Yellow printed stand and collar','Creates the housing for the chamber and sensors','Holds the root tank in place']},
  platform:{n:'White spacer platform',short:'Platform',tag:'Mounting plane',lines:['Sensor, microcontroller and fan mounting plane','Structural separation from the reservoir','Side shelf carries the electronics']},
  teensy:{n:'Teensy 4.0 controller',short:'Teensy 4',tag:'Central control',lines:['Central control logic','Sensor data acquisition','Reads every sensor on the I²C bus','Logs readings to microSD','Top score in board selection: 425']},
- sensors:{n:'Sensor board',short:'Sensors',tag:'Environmental sensing',lines:['CO₂ (ppm) and VOC (ppb)','Temperature (°C) and relative humidity (%)','Mounted inside the chamber wall','One I²C bus at 3.3 V']},
+ sensors:{n:'Sensor board',short:'Sensors',tag:'Environmental sensing',lines:['ENS160: eCO₂ (ppm) and TVOC (ppb)','BME280 and BME680: temperature, humidity and pressure','DFRobot O₂ sensor on the same I²C bus at 3.3 V','Light sensor on A6, MQ3 alcohol sensor on A9']},
  fan:{n:'5 V circulation fan',short:'Fan',tag:'Air circulation',lines:['5 V fan for air circulation','Simulated breeze for the stems']},
  led:{n:'Blurple LED',short:'LED',tag:'Lighting',lines:['Constant spectral output','Best growth and CV stability in the lighting matrix (455)']},
  camera:{n:'Camera mount',short:'Camera',tag:'Vision',lines:['External camera positioning','Two adjustable positions depending on plant height','Fixed top-down view for repeatable canopy images']},
