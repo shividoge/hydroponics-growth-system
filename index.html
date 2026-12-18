@@ -3,183 +3,187 @@
 <title>Autonomous Hydroponic Growth System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: mission-control page. Hero is a sticky 3D viewer beside copy; below it, one section per subsystem
-   (circuit, vision, telemetry, decisions), each a dark panel on a faint grid. */
+/* Theme from shivin.me: paper and ink, Archivo condensed black for display, square ink outlines.
+   The one accent is lavender, the color of the chamber's blurple LED. */
 :root{
-  --bg:#07060f; --panel:#0f0d20; --panel2:#151230; --line:rgba(150,132,255,.18);
-  --fg:#ece9ff; --mut:#918db3; --blurple:#7c5cff; --glow:#a994ff; --teal:#23e6c0; --amber:#ffb547; --red:#ff6b7d;
-  --f-display:'Unbounded','Trebuchet MS',sans-serif; --f-body:'IBM Plex Sans','Segoe UI',system-ui,sans-serif; --f-mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
-  color-scheme:dark;
+  --paper:#eae8e3; --paper-2:#dfddd7; --surface:#f1f0ec;
+  --ink:#131313; --ink-2:#3b3934; --ink-3:#55524c;
+  --hairline:rgba(19,19,19,.1); --rule:rgba(19,19,19,.3);
+  --accent:#d5acff; --accent-wash:rgba(213,172,255,.4); --accent-line:#8a5cd6;
+  --f-body:'Archivo',ui-sans-serif,system-ui,sans-serif; --f-mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  --ease:cubic-bezier(.22,.61,.36,1);
+  color-scheme:light;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.6 var(--f-body);overflow-x:hidden;
-  background-image:radial-gradient(900px 500px at 78% -5%,rgba(124,92,255,.22),transparent 65%),radial-gradient(700px 420px at 0% 30%,rgba(35,230,192,.07),transparent 60%),linear-gradient(rgba(150,132,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(150,132,255,.05) 1px,transparent 1px);
-  background-size:auto,auto,44px 44px,44px 44px;background-attachment:scroll}
-.wrap{width:min(1180px,100% - 32px);margin-inline:auto}
-h1,h2,h3{font-family:var(--f-display);font-weight:600;margin:0;text-wrap:balance;letter-spacing:-.01em;line-height:1.15}
-h1{font-size:clamp(1.7rem,4.2vw,3.05rem)}
-h2{font-size:clamp(1.3rem,2.8vw,2rem)}
-h3{font-size:1rem;font-weight:500}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 var(--f-body);overflow-x:hidden}
+.wrap{width:min(1200px,100% - 48px);margin-inline:auto}
+h1,h2{font-family:var(--f-body);font-stretch:62%;font-weight:900;margin:0;text-wrap:balance;line-height:.95}
+h1{font-size:clamp(2.75rem,6.4vw,5.5rem);text-transform:uppercase}
+h2{font-size:clamp(2rem,4vw,3rem)}
+h3{margin:0;font-size:1rem;font-weight:600;line-height:1.3}
 p{margin:0}
 .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
-.eyebrow{font:500 .72rem/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--glow)}
-.lead{color:var(--mut);max-width:60ch;font-size:1.05rem}
-:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.eyebrow{font:400 13px/1.4 var(--f-mono);color:var(--ink-2)}
+.lead{color:var(--ink-2);max-width:60ch;font-size:1.0625rem}
+.hl{align-self:flex-start;box-shadow:inset 0 -.4em 0 var(--accent);padding-inline:4px;margin-left:-4px}
+:focus-visible{outline:2px solid var(--accent-line);outline-offset:2px}
 button{font:inherit;color:inherit;cursor:pointer}
 
 /* top bar */
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(7,6,15,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;gap:20px;height:52px}
-.brand{font:600 .8rem var(--f-display);letter-spacing:.04em;white-space:nowrap;display:flex;align-items:center;gap:8px}
-.brand i{width:10px;height:10px;border-radius:50%;background:var(--blurple);box-shadow:0 0 12px 3px var(--blurple)}
-.top nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0}
-.top nav a{font:500 .74rem var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mut);text-decoration:none;padding:8px 10px;border-radius:6px;white-space:nowrap}
-.top nav a:hover{color:var(--fg);background:rgba(124,92,255,.14)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:2px solid var(--ink)}
+.top .wrap{display:flex;align-items:center;gap:24px;height:56px}
+.brand{font:900 22px/1 var(--f-body);font-stretch:62%;text-transform:uppercase;white-space:nowrap}
+.top nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0;margin-left:auto}
+.top nav a{font:500 14px var(--f-body);color:var(--ink-2);text-decoration:none;padding:8px;white-space:nowrap;transition:color 120ms var(--ease),box-shadow 120ms var(--ease)}
+.top nav a:hover{color:var(--ink);box-shadow:inset 0 -8px 0 var(--accent)}
 
 /* hero */
-.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6.5fr);grid-template-areas:"copy stage" "explore stage";gap:22px 36px;padding-block:44px 28px;align-items:start}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6.5fr);grid-template-areas:"copy stage" "explore stage";gap:24px 40px;padding-block:48px 32px;align-items:start}
 .hero-copy{grid-area:copy;display:flex;flex-direction:column;gap:16px}
-.stage{grid-area:stage;position:sticky;top:calc(64px + env(safe-area-inset-top,0px));height:min(76vh,700px);min-height:420px;border:1px solid var(--line);border-radius:18px;background:radial-gradient(70% 60% at 50% 55%,rgba(124,92,255,.2),transparent 70%),var(--panel);overflow:hidden}
+.stage{grid-area:stage;position:sticky;top:calc(72px + env(safe-area-inset-top,0px));height:min(76vh,700px);min-height:420px;border:2px solid var(--ink);background:var(--surface);overflow:hidden}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
 .stage canvas:active{cursor:grabbing}
 .labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.lab{position:absolute;left:0;top:0;pointer-events:auto;font:500 .62rem/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 7px;border-radius:5px;background:rgba(7,6,15,.72);border:1px solid var(--line);color:var(--fg);white-space:nowrap;will-change:transform}
-.lab.on{border-color:var(--teal);color:var(--teal)}
-.lab:hover{border-color:var(--glow)}
-.tools{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.tools button,.chip{font:500 .72rem var(--f-mono);letter-spacing:.05em;padding:7px 11px;border-radius:8px;background:rgba(15,13,32,.86);border:1px solid var(--line);color:var(--fg)}
-.tools button:hover,.chip:hover{border-color:var(--glow)}
-.tools button[aria-pressed="true"],.chip[aria-pressed="true"]{background:rgba(124,92,255,.28);border-color:var(--blurple)}
-.hint{position:absolute;top:10px;left:12px;font:.66rem var(--f-mono);letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
-.explore{grid-area:explore;display:flex;flex-direction:column;gap:14px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.info{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--panel);display:flex;flex-direction:column;gap:8px}
-.info h3{color:var(--teal)}
-.info ul{margin:0;padding-left:18px;color:var(--mut);font-size:.92rem}
-.info .tag{font:500 .68rem var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.lab{position:absolute;left:0;top:0;pointer-events:auto;font:500 11px/1 var(--f-mono);padding:4px 8px;background:var(--paper);border:1px solid var(--ink);color:var(--ink);white-space:nowrap;will-change:transform}
+.lab:hover{background:var(--accent)}
+.lab.on{background:var(--ink);color:var(--paper)}
+.tools{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tools button,.chip{font:500 13px/1 var(--f-body);height:32px;padding:0 12px;background:var(--paper);border:2px solid var(--ink);color:var(--ink);transition:background-color 120ms var(--ease),color 120ms var(--ease)}
+.tools button:hover,.chip:hover{background:var(--paper-2)}
+.tools button[aria-pressed="true"],.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.hint{position:absolute;top:12px;left:12px;font:12px var(--f-mono);color:var(--ink-3)}
+.explore{grid-area:explore;display:flex;flex-direction:column;gap:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.info{border:2px solid var(--ink);padding:20px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
+.info ul{margin:0;padding-left:20px;color:var(--ink-2);font-size:.9375rem}
+.info .tag{font:12px var(--f-mono);color:var(--ink-3)}
 
-/* stat band */
-.band{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}
-.band div{padding:18px 16px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+/* stat band: the error figure leads */
+.band{display:grid;grid-template-columns:minmax(0,2fr) repeat(5,minmax(0,1fr));border:2px solid var(--ink);background:var(--surface)}
+.band div{padding:20px 16px;border-right:1px solid var(--rule);display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
 .band div:last-child{border-right:0}
-.band b{font:600 clamp(1.4rem,2.6vw,2.1rem)/1.1 var(--f-display);color:var(--fg)}
-.band b small{font-size:.5em;color:var(--glow);margin-left:2px}
-.band span{font:.68rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.band b{font:900 clamp(1.75rem,3vw,2.5rem)/1 var(--f-body);font-stretch:62%;font-variant-numeric:tabular-nums}
+.band div:first-child b{font-size:clamp(2.5rem,5vw,4rem)}
+.band b small{font-size:.55em;margin-left:2px}
+.band span{font-size:13px;color:var(--ink-3)}
 
 /* sections */
-section.sec{padding-block:72px 8px}
-.sec-head{display:flex;flex-direction:column;gap:12px;margin-bottom:26px}
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
-.panel{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
-.panel h3{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
-.panel .sub{font:.68rem var(--f-mono);letter-spacing:.06em;color:var(--mut);text-transform:uppercase}
-.note{font:.72rem/1.5 var(--f-mono);color:var(--mut)}
-.pill{display:inline-block;font:500 .64rem var(--f-mono);letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
-.pill.ok{color:var(--teal);border-color:rgba(35,230,192,.4)}
-.pill.sim{color:var(--amber);border-color:rgba(255,181,71,.4)}
+section.sec{padding-block:96px 0}
+.sec-head{display:flex;flex-direction:column;gap:12px;margin-bottom:24px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.panel{border:2px solid var(--ink);background:var(--surface);padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel h3{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.panel .sub{font:400 12px var(--f-mono);color:var(--ink-3)}
+.note{font:12px/1.5 var(--f-mono);color:var(--ink-3)}
+.pill{display:inline-block;font:400 12px var(--f-mono);padding:2px 8px;border:1px dashed var(--ink-3);color:var(--ink-2)}
 canvas.chart{width:100%;display:block}
 
 /* circuit */
-.circuit-wrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;align-items:start}
-.svgbox{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:8px}
+.circuit-wrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;align-items:start}
+.svgbox{overflow-x:auto;border:2px solid var(--ink);background:var(--surface);padding:8px}
 .svgbox svg{display:block;width:100%;min-width:560px;height:auto}
-svg text{font-family:var(--f-mono);fill:var(--fg);font-size:13px}
-svg .dim{fill:var(--mut);font-size:11px}
-svg .blk{fill:var(--panel2);stroke:var(--line);stroke-width:1.5;cursor:pointer;transition:stroke .2s}
-svg .blk:hover,svg .blk.on{stroke:var(--teal)}
-svg .wire{fill:none;stroke-width:3;stroke-linecap:round;cursor:pointer;opacity:.8}
-svg .wire.on{opacity:1;filter:drop-shadow(0 0 5px currentColor)}
+svg text{font-family:var(--f-mono);fill:var(--ink);font-size:13px}
+svg .dim{fill:var(--ink-3);font-size:11px}
+svg .blk{fill:var(--paper);stroke:var(--ink);stroke-width:1.5;cursor:pointer;transition:fill 120ms var(--ease)}
+svg .blk:hover,svg .blk.on{fill:var(--accent-wash)}
+svg .wire{fill:none;stroke-width:3;stroke-linecap:round;cursor:pointer;opacity:.75;transition:opacity 120ms var(--ease)}
+svg .wire.on{opacity:1;stroke-width:5}
 svg .flow{stroke-dasharray:4 12;animation:flow 1.1s linear infinite}
 svg .flow.slow{animation-duration:2.2s}
 @keyframes flow{to{stroke-dashoffset:-16}}
-.wchips{display:flex;flex-wrap:wrap;gap:6px}
-.sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+.wchips{display:flex;flex-wrap:wrap;gap:8px}
+.sw{display:inline-block;width:8px;height:8px;margin-right:8px;vertical-align:baseline}
 
 /* vision */
-.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
-.step{display:flex;flex-direction:column;gap:6px;min-width:0}
-.step canvas{width:100%;aspect-ratio:4/3;border-radius:10px;border:1px solid var(--line);background:#000;image-rendering:auto}
-.step b{font:500 .7rem var(--f-mono);letter-spacing:.06em;text-transform:uppercase}
-.step span{font-size:.78rem;color:var(--mut);line-height:1.4}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.step{display:flex;flex-direction:column;gap:4px;min-width:0}
+.step canvas{width:100%;aspect-ratio:4/3;border:1px solid var(--ink);background:#000;margin-bottom:4px}
+.step b{font-size:13px;font-weight:600}
+.step span{font-size:13px;color:var(--ink-3);line-height:1.4}
 .scroll-x{overflow-x:auto}
-.vis-ctrl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;margin-top:18px}
-.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.ro{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px;background:var(--panel2)}
-.ro span{font:.64rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
-.ro b{font:500 1.35rem var(--f-mono);font-variant-numeric:tabular-nums}
-.ro b small{font-size:.6em;color:var(--mut);margin-left:3px}
+.vis-ctrl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;margin-top:20px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ro{border:1px solid var(--rule);padding:12px;display:flex;flex-direction:column;gap:4px;background:var(--paper)}
+.ro span{font-size:13px;color:var(--ink-3)}
+.ro b{font:500 1.375rem var(--f-mono);font-variant-numeric:tabular-nums}
+.ro b small{font-size:.6em;color:var(--ink-3);margin-left:4px}
 .slider{display:flex;gap:12px;align-items:center}
-input[type=range]{flex:1;min-width:0;accent-color:var(--blurple);height:32px}
-.play{width:42px;height:42px;border-radius:50%;border:1px solid var(--blurple);background:rgba(124,92,255,.2);display:grid;place-items:center;flex:none}
-.eq{font:.85rem var(--f-mono);color:var(--glow);word-break:break-word}
+input[type=range]{flex:1;min-width:0;accent-color:var(--ink);height:32px}
+.play{width:44px;height:44px;border:2px solid var(--ink);background:var(--ink);display:grid;place-items:center;flex:none;transition:transform 120ms var(--ease)}
+.play:active{transform:scale(.96)}
+.eq{font:14px/1.6 var(--f-mono);color:var(--ink-2);word-break:break-word}
 
 /* telemetry */
-.live{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.tile{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel2);display:flex;flex-direction:column;gap:2px;min-width:0}
-.tile span{font:.64rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.live{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tile{border:1px solid var(--rule);padding:12px;background:var(--paper);display:flex;flex-direction:column;gap:4px;min-width:0}
+.tile span{font-size:13px;color:var(--ink-3)}
 .tile b{font:500 1.5rem var(--f-mono);font-variant-numeric:tabular-nums}
-.tile b small{font-size:.5em;color:var(--mut);margin-left:3px}
-.tile canvas{width:100%;height:34px;display:block;margin-top:4px}
-.legend{display:flex;gap:16px;flex-wrap:wrap;font:.7rem var(--f-mono);color:var(--mut)}
+.tile b small{font-size:.5em;color:var(--ink-3);margin-left:4px}
+.tile canvas{width:100%;height:32px;display:block;margin-top:4px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font:12px var(--f-mono);color:var(--ink-3)}
 
 /* targets */
 .meters{display:flex;flex-direction:column;gap:16px}
-.meter{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto;gap:6px 14px;align-items:center}
-.meter .n{font-size:.92rem}
-.meter .n small{display:block;font:.66rem var(--f-mono);color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
-.bar{position:relative;height:10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line)}
-.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,var(--blurple),var(--teal))}
-.bar u{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--amber);text-decoration:none}
-.meter b{font:500 .95rem var(--f-mono);min-width:64px;text-align:right}
+.meter{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto;gap:8px 16px;align-items:center}
+.meter .n{font-size:.9375rem}
+.meter .n small{display:block;font:12px var(--f-mono);color:var(--ink-3)}
+.bar{position:relative;height:8px;background:var(--paper-2)}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+.bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--accent-line);text-decoration:none}
+.meter b{font:500 .9375rem var(--f-mono);min-width:64px;text-align:right}
 
 /* decisions */
-.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
 .tbl{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:520px;font-size:.9rem}
-th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-th{font:500 .66rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);vertical-align:bottom}
-th small{display:block;color:var(--glow)}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:.9375rem}
+th,td{padding:12px;text-align:left;border-bottom:1px solid var(--hairline);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{padding-left:0}
+th{font-size:13px;font-weight:500;color:var(--ink-3);vertical-align:bottom;border-bottom:2px solid var(--ink)}
+th small{display:block;font:12px var(--f-mono);color:var(--ink-3)}
 td.s{font-family:var(--f-mono)}
-tr.win td:first-child{color:var(--teal)}
-tr.win td{background:rgba(35,230,192,.06)}
-.tot{display:flex;align-items:center;gap:10px}
+tr.win td{background:var(--accent-wash)}
+tr.win td:first-child{font-weight:600;padding-left:8px}
+.tot{display:flex;align-items:center;gap:12px}
 .tot .bar{flex:1;min-width:60px}
-.tot b{font:500 .9rem var(--f-mono);min-width:34px;text-align:right}
+.tot b{font:500 .9375rem var(--f-mono);min-width:36px;text-align:right}
 
 /* prose lists */
-.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.list{margin:0;padding-left:18px;color:var(--mut);font-size:.94rem;display:flex;flex-direction:column;gap:6px}
-.list b{color:var(--fg);font-weight:500}
-footer{margin-top:80px;border-top:1px solid var(--line);padding-block:32px 60px;color:var(--mut);font-size:.85rem}
-footer .wrap{display:flex;flex-direction:column;gap:10px}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.list{margin:0;padding-left:20px;color:var(--ink-2);font-size:.9375rem;display:flex;flex-direction:column;gap:8px}
+.list b{color:var(--ink);font-weight:600}
+footer{margin-top:96px;border-top:2px solid var(--ink);padding-block:32px 64px;color:var(--ink-3);font-size:.875rem}
+footer .wrap{display:flex;flex-direction:column;gap:12px}
 
 @media (max-width:980px){
-  .hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "stage" "explore";padding-top:28px}
+  .hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "stage" "explore";padding-top:32px}
   .stage{position:relative;top:0;height:min(68vh,520px);min-height:380px}
   .band{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .band div:nth-child(3){border-right:0}
-  .band div:nth-child(-n+3){border-bottom:1px solid var(--line)}
+  .band div:first-child{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--rule)}
+  .band div:nth-child(4){border-right:0}
+  .band div:nth-child(-n+4){border-bottom:1px solid var(--rule)}
+  .band div:last-child{grid-column:span 2}
   .circuit-wrap,.grid2,.vis-ctrl,.cols3{grid-template-columns:minmax(0,1fr)}
-  .steps{grid-template-columns:repeat(6,150px);width:max-content}
+  .steps{grid-template-columns:repeat(6,152px);width:max-content}
   .live{grid-template-columns:repeat(2,minmax(0,1fr))}
+  section.sec{padding-top:72px}
 }
 @media (max-width:520px){
+  .wrap{width:calc(100% - 32px)}
   .meter{grid-template-columns:minmax(0,1fr) auto}
   .meter .bar{grid-column:1/-1;order:3}
-  .readouts{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .ro b{font-size:1.05rem}
-  .tools button{padding:6px 9px;font-size:.66rem}
-  .lab{font-size:.56rem;padding:4px 5px}
+  .ro b{font-size:1.0625rem}
+  .tools button{padding:0 8px;font-size:12px}
+  .lab{font-size:11px;padding:4px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}svg .flow{animation:none}}
 </style>
 
 <header class="top">
   <div class="wrap">
-    <div class="brand"><i></i>HYDRO&middot;CV</div>
+    <div class="brand">HYDRO&middot;CV</div>
     <nav aria-label="Sections">
       <a href="#system">System</a><a href="#circuit">Circuit</a><a href="#vision">Vision</a><a href="#telemetry">Data</a><a href="#decisions">Design choices</a><a href="#limits">Limits</a>
     </nav>
@@ -189,7 +193,7 @@ footer .wrap{display:flex;flex-direction:column;gap:10px}
 <main>
 <section class="hero wrap" id="system">
   <div class="hero-copy">
-    <span class="eyebrow">Space Agriculture &middot; Environmental Engineering</span>
+    <span class="eyebrow">Space agriculture &middot; Environmental engineering</span>
     <h1>Autonomous Hydroponic Plant Growth System</h1>
     <p class="lead">A closed-loop growth chamber that senses its own climate, recirculates nutrients, and measures plant biomass with a camera. No harvest needed to know how much the plant weighs. Built for long-term space travel.</p>
   </div>
@@ -218,7 +222,7 @@ footer .wrap{display:flex;flex-direction:column;gap:10px}
 
 <div class="wrap">
   <div class="band" role="list">
-    <div role="listitem"><b>6.9<small>%</small></b><span>Biomass MAPE</span></div>
+    <div role="listitem"><b class="hl">6.9<small>%</small></b><span>Biomass MAPE</span></div>
     <div role="listitem"><b>0.91</b><span>R&sup2; canopy&rarr;mass</span></div>
     <div role="listitem"><b>6</b><span>Independent trials</span></div>
     <div role="listitem"><b>72<small>h</small></b><span>Climate log</span></div>
@@ -240,7 +244,7 @@ footer .wrap{display:flex;flex-direction:column;gap:10px}
         <!-- camera -->
         <rect class="blk" data-k="cam" x="345" y="14" width="160" height="58" rx="10"/>
         <text x="425" y="40" text-anchor="middle">Top-down camera</text><text class="dim" x="425" y="58" text-anchor="middle">fixed geometry</text>
-        <path class="wire" data-k="cam" d="M425 72V130" stroke="#ff6b7d" style="color:#ff6b7d" stroke-dasharray="2 7"/>
+        <path class="wire" data-k="cam" d="M425 72V130" stroke="#c4372b" style="color:#c4372b" stroke-dasharray="2 7"/>
         <text class="dim" x="437" y="106">image data</text>
         <!-- teensy -->
         <rect class="blk" data-k="teensy" x="330" y="130" width="190" height="250" rx="12"/>
@@ -256,20 +260,20 @@ footer .wrap{display:flex;flex-direction:column;gap:10px}
         <text class="dim" x="780" y="200" text-anchor="middle">eCO&#8322; &middot; VOC</text>
         <g class="dim"><text x="702" y="174">VIN</text><text x="702" y="214">SCL</text><text x="702" y="254">SDA</text><text x="702" y="294">GND</text></g>
         <!-- wires -->
-        <path class="wire" data-k="v33" d="M520 170H690" stroke="#ff6b7d" style="color:#ff6b7d"/>
-        <path class="wire flow slow" data-k="scl" d="M520 210H690" stroke="#ffd166" style="color:#ffd166"/>
-        <path class="wire flow" data-k="sda" d="M520 250H690" stroke="#23e6c0" style="color:#23e6c0"/>
-        <path class="wire" data-k="gnd" d="M520 290H690" stroke="#918db3" style="color:#918db3"/>
+        <path class="wire" data-k="v33" d="M520 170H690" stroke="#c4372b" style="color:#c4372b"/>
+        <path class="wire flow slow" data-k="scl" d="M520 210H690" stroke="#b8860b" style="color:#b8860b"/>
+        <path class="wire flow" data-k="sda" d="M520 250H690" stroke="#1f7a4d" style="color:#1f7a4d"/>
+        <path class="wire" data-k="gnd" d="M520 290H690" stroke="#131313" style="color:#131313"/>
         <text class="dim" x="605" y="345" text-anchor="middle">I&sup2;C &middot; 3.3 V logic &middot; shared bus</text>
         <!-- relay + led -->
-        <path class="wire" data-k="relay" d="M330 170H180" stroke="#a994ff" style="color:#a994ff"/>
+        <path class="wire" data-k="relay" d="M330 170H180" stroke="#55524c" style="color:#55524c"/>
         <rect class="blk" data-k="relay" x="30" y="140" width="150" height="62" rx="10"/>
         <text x="105" y="166" text-anchor="middle">Relay</text><text class="dim" x="105" y="184" text-anchor="middle">switches LED</text>
-        <path class="wire" data-k="led" d="M105 202V262" stroke="#7c5cff" style="color:#7c5cff"/>
-        <rect class="blk" data-k="led" x="30" y="262" width="150" height="62" rx="10" style="fill:rgba(124,92,255,.3)"/>
+        <path class="wire" data-k="led" d="M105 202V262" stroke="#8a5cd6" style="color:#8a5cd6"/>
+        <rect class="blk" data-k="led" x="30" y="262" width="150" height="62" rx="10" style="fill:var(--accent)"/>
         <text x="105" y="288" text-anchor="middle">Blurple LED</text><text class="dim" x="105" y="306" text-anchor="middle">constant spectrum</text>
         <!-- fan -->
-        <path class="wire" data-k="fan" d="M425 380V440" stroke="#23e6c0" style="color:#23e6c0"/>
+        <path class="wire" data-k="fan" d="M425 380V440" stroke="#1f7a4d" style="color:#1f7a4d"/>
         <rect class="blk" data-k="fan" x="345" y="440" width="160" height="62" rx="10"/>
         <text x="425" y="466" text-anchor="middle">5 V fan</text><text class="dim" x="425" y="484" text-anchor="middle">simulated breeze</text>
         <!-- pump -->
@@ -288,7 +292,7 @@ footer .wrap{display:flex;flex-direction:column;gap:10px}
 <!-- VISION -->
 <section class="sec wrap" id="vision">
   <div class="sec-head">
-    <span class="eyebrow">Computer-vision pipeline</span>
+    <span class="eyebrow">Computer vision pipeline</span>
     <h2>From a green blob to grams</h2>
     <p class="lead">A fixed top-down camera and a constant blurple LED remove geometry and lighting noise. Every step below runs live in your browser on a generated plant image. Drag the day slider and watch the canopy area and predicted mass follow.</p>
   </div>
@@ -299,14 +303,14 @@ footer .wrap{display:flex;flex-direction:column;gap:10px}
     <div class="vis-ctrl">
       <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
         <div class="slider">
-          <button class="play" id="play" aria-label="Play growth"><svg width="14" height="14" viewBox="0 0 14 14"><path id="playIcon" d="M3 1.5v11l9-5.5z" fill="#ece9ff"/></svg></button>
+          <button class="play" id="play" aria-label="Play growth"><svg width="14" height="14" viewBox="0 0 14 14"><path id="playIcon" d="M3 1.5v11l9-5.5z" fill="#eae8e3"/></svg></button>
           <input type="range" id="day" min="1" max="21" value="12" aria-label="Day of growth cycle">
           <span class="mono" id="dayLbl" style="min-width:64px;text-align:right">Day 12</span>
         </div>
         <div class="readouts">
           <div class="ro"><span>Canopy</span><b id="rPx">0<small>px</small></b></div>
           <div class="ro"><span>Area</span><b id="rCm">0<small>cm&sup2;</small></b></div>
-          <div class="ro"><span>Biomass</span><b id="rG" style="color:var(--teal)">0<small>g</small></b></div>
+          <div class="ro"><span>Biomass</span><b id="rG" class="hl">0<small>g</small></b></div>
         </div>
         <p class="eq">ExG = 2G &minus; R &minus; B<br>Area(cm&sup2;) = pixels &times; 0.0125<br>Biomass(g) = 0.14 &middot; Area + 0.6</p>
         <p class="note">The pipeline steps and formulas are from the project. The calibration factor and regression coefficients here are illustrative stand-ins, since the fitted values are not published on the board.</p>
@@ -337,19 +341,19 @@ footer .wrap{display:flex;flex-direction:column;gap:10px}
     <div class="panel">
       <h3>Climate stability <span class="sub">72 h monitoring</span></h3>
       <canvas class="chart" id="cClimate" style="height:250px"></canvas>
-      <div class="legend"><span><span class="sw" style="background:var(--blurple)"></span>Temperature &plusmn;~3 &deg;C</span><span><span class="sw" style="background:var(--amber)"></span>Humidity &plusmn;~6 % RH</span></div>
+      <div class="legend"><span><span class="sw" style="background:var(--accent-line)"></span>Temperature &plusmn;~3 &deg;C</span><span><span class="sw" style="background:var(--ink-3)"></span>Humidity &plusmn;~6 % RH</span></div>
       <p class="note">Curves are reconstructed to match the recorded ranges and variance.</p>
     </div>
     <div class="panel">
       <h3>Air quality dynamics <span class="sub">72 h monitoring</span></h3>
       <canvas class="chart" id="cAir" style="height:250px"></canvas>
-      <div class="legend"><span><span class="sw" style="background:var(--teal)"></span>TVOC 30&ndash;230 ppb, non-accumulative</span><span><span class="sw" style="background:var(--red)"></span>eCO&#8322; 400&ndash;750 ppm, transient peaks</span></div>
+      <div class="legend"><span><span class="sw" style="background:var(--accent-line)"></span>TVOC 30&ndash;230 ppb, non-accumulative</span><span><span class="sw" style="background:var(--ink-3)"></span>eCO&#8322; 400&ndash;750 ppm, transient peaks</span></div>
       <p class="note">Curves are reconstructed to match the recorded ranges.</p>
     </div>
     <div class="panel">
       <h3>Prediction error by trial <span class="sub">MAPE %</span></h3>
       <canvas class="chart" id="cMape" style="height:250px"></canvas>
-      <div class="legend"><span><span class="sw" style="background:var(--blurple)"></span>Trial error (from the board)</span><span><span class="sw" style="background:var(--amber)"></span>15% target</span></div>
+      <div class="legend"><span><span class="sw" style="background:var(--ink)"></span>Trial error (from the board)</span><span><span class="sw" style="background:var(--accent-line)"></span>15% target</span></div>
     </div>
     <div class="panel">
       <h3>Predicted vs measured biomass <span class="sub">R&sup2; = 0.91</span></h3>
@@ -397,7 +401,7 @@ footer .wrap{display:flex;flex-direction:column;gap:10px}
 
 <footer>
   <div class="wrap">
-    <div class="eyebrow">Autonomous Hydroponic Plant Growth System with Computer Vision-Based Growth Analysis for Long-Term Space Travel</div>
+    <div class="eyebrow" style="color:var(--ink)">Autonomous Hydroponic Plant Growth System with Computer Vision-Based Growth Analysis for Long-Term Space Travel</div>
     <p>Environmental Engineering &middot; SSEF project. The 3D model is a procedural rebuild of the CAD design; the board and CAD are the source of truth.</p>
     <p>Sources: NASA, indoor farming research and controlled-environment systems. Rajaseger et al. (2023), trends in sustainable hydroponic crop production. Takshi &amp; Phan (2023), oxygen sensing in root-zone monitoring. Scotts Miracle-Gro Company product safety documentation. Rockwool Group growing media guidelines. Bambu Lab 3D printing safety guidelines.</p>
   </div>
@@ -448,11 +452,11 @@ function init3D(){
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
  const scene=new T.Scene();
  const cam=new T.PerspectiveCamera(36,1,.1,100);
- scene.add(new T.HemisphereLight(0xc9ccff,0x140d30,.95));
+ scene.add(new T.HemisphereLight(0xffffff,0x8a857c,1));
  const dl=new T.DirectionalLight(0xffffff,.85);dl.position.set(5,9,5);scene.add(dl);
- const rim=new T.DirectionalLight(0x8a6bff,.7);rim.position.set(-6,3,-6);scene.add(rim);
+ const rim=new T.DirectionalLight(0xd5acff,.35);rim.position.set(-6,3,-6);scene.add(rim);
  const ledLight=new T.PointLight(0x8c6bff,2.2,9);ledLight.position.set(.6,3.8,0);scene.add(ledLight);
- const grid=new T.GridHelper(22,22,0x3a2f7a,0x1c1740);grid.position.y=-.02;grid.material.transparent=true;grid.material.opacity=.7;scene.add(grid);
+ const grid=new T.GridHelper(22,22,0xb5b1a8,0xd2cfc8);grid.position.y=-.02;grid.material.transparent=true;grid.material.opacity=.7;scene.add(grid);
 
  const M={
   white:new T.MeshStandardMaterial({color:0xecebf5,roughness:.5,metalness:.05}),
@@ -472,24 +476,24 @@ function init3D(){
  };
  const mesh=(g,m,x=0,y=0,z=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);return o};
  const box=(w,h,d,m,x,y,z)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z);
- const edge=(o,c=0x9aa8ff,op=.6)=>{o.add(new T.LineSegments(new T.EdgesGeometry(o.geometry),new T.LineBasicMaterial({color:c,transparent:true,opacity:op})));return o};
+ const edge=(o,c=0x131313,op=.5)=>{o.add(new T.LineSegments(new T.EdgesGeometry(o.geometry),new T.LineBasicMaterial({color:c,transparent:true,opacity:op})));return o};
  const G={};ORDER.forEach(id=>{G[id]=new T.Group();scene.add(G[id])});
  const OFF={reservoir:0,pump:0,platform:.8,plumb:1,teensy:1.6,bme:1.6,fan:1.7,chamber:1.7,plant:2.6,led:3,camera:4};
  const NOPICK=new Set();
 
  // reservoir
- const res=edge(box(4,1.3,2.8,M.wall,0,.65,0),0xb9c4ff,.7);NOPICK.add(res);G.reservoir.add(res,box(4,.08,2.8,M.grey,0,.04,0));
+ const res=edge(box(4,1.3,2.8,M.wall,0,.65,0),0x131313,.55);NOPICK.add(res);G.reservoir.add(res,box(4,.08,2.8,M.grey,0,.04,0));
  const wat=box(3.84,.9,2.64,M.water,0,.52,0);NOPICK.add(wat);G.reservoir.add(wat);
  // platform
- G.platform.add(edge(box(4,.3,2.8,M.white,0,1.45,0),0x8090d0,.4));
+ G.platform.add(edge(box(4,.3,2.8,M.white,0,1.45,0),0x131313,.35));
  [[0,1.66,1.35,4,.06,.1],[0,1.66,-1.35,4,.06,.1],[1.95,1.66,0,.1,.06,2.6],[-1.95,1.66,0,.1,.06,2.6]].forEach(a=>G.platform.add(box(a[3],a[4],a[5],M.white,a[0],a[1],a[2])));
  // chamber
- const ch=edge(box(2.4,2.6,2,M.glass,.6,2.9,0),0xbfd0ff,.8);NOPICK.add(ch);G.chamber.add(ch);
+ const ch=edge(box(2.4,2.6,2,M.glass,.6,2.9,0),0x131313,.6);NOPICK.add(ch);G.chamber.add(ch);
  [[-.6,1.6],[1.8,1.6]].forEach(a=>[-1,1].forEach(z=>G.chamber.add(box(.07,2.6,.07,M.white,a[0],2.9,z*1))));
  // led
  const ledPanel=box(2,.08,1.4,M.ledOn,.6,4.13,0);G.led.add(ledPanel);
  const ledFrame=box(2.1,.05,1.5,M.white,.6,4.19,0);G.led.add(ledFrame);
- const beam=mesh(new T.ConeGeometry(1.05,2.25,40,1,true),new T.MeshBasicMaterial({color:0x7c5cff,transparent:true,opacity:.11,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}),.6,2.98,0);NOPICK.add(beam);G.led.add(beam);
+ const beam=mesh(new T.ConeGeometry(1.05,2.25,40,1,true),new T.MeshBasicMaterial({color:0xb98cf0,transparent:true,opacity:.16,depthWrite:false,side:T.DoubleSide}),.6,2.98,0);NOPICK.add(beam);G.led.add(beam);
  // plant
  G.plant.add(box(.55,.5,.55,M.rock,.6,1.85,0));
  const plantG=new T.Group();plantG.position.set(.6,2.12,0);G.plant.add(plantG);
@@ -508,7 +512,7 @@ function init3D(){
  [-.2,.2].forEach(x=>G.teensy.add(box(.03,.03,.9,M.gold,-1.55+x,1.68,-.35)));
  // bme
  G.bme.add(box(.5,.04,.5,M.blue,-1.55,1.64,.85),box(.16,.04,.16,M.steel,-1.55,1.68,.85));
- [[-1.72,0xff6b7d],[-1.62,0xffd166],[-1.5,0x23e6c0],[-1.4,0x918db3]].forEach(a=>{const g=new T.BufferGeometry().setFromPoints([new T.Vector3(a[0],1.7,.1),new T.Vector3(a[0],1.7,.62)]);G.bme.add(new T.Line(g,new T.LineBasicMaterial({color:a[1]})))});
+ [[-1.72,0xc4372b],[-1.62,0xb8860b],[-1.5,0x1f7a4d],[-1.4,0x131313]].forEach(a=>{const g=new T.BufferGeometry().setFromPoints([new T.Vector3(a[0],1.7,.1),new T.Vector3(a[0],1.7,.62)]);G.bme.add(new T.Line(g,new T.LineBasicMaterial({color:a[1]})))});
  // camera
  G.camera.add(box(.1,4.1,.1,M.white,2.3,3.65,0));
  const hold=new T.Group();G.camera.add(hold);
@@ -527,7 +531,7 @@ function init3D(){
  const ANCH={chamber:[1.8,3.6,1],reservoir:[2,.55,1.4],platform:[2,1.45,1.4],teensy:[-1.55,1.75,-.85],bme:[-1.55,1.75,.9],fan:[-.84,2.9,0],led:[.6,4.25,-.7],camera:[.6,4.6,0],pump:[-1.3,.7,.6],plumb:[-1.3,3.2,1.2],plant:[.6,2.5,0]};
 
  // selection box
- const selBox=new T.Box3Helper(new T.Box3(),0x23e6c0);scene.add(selBox);
+ const selBox=new T.Box3Helper(new T.Box3(),0x8a5cd6);scene.add(selBox);
 
  // orbit
  const V={az:.75,po:1.18,r:14.2,ty:2.7,az0:.75,tgtR:14.2,tgtPo:1.18,tgtAz:null,auto:true,lastTouch:0};
@@ -589,21 +593,21 @@ function init3D(){
 
 /* ================= CIRCUIT ================= */
 const WIRES={
- v33:{n:'VIN → 3.3 V',c:'#ff6b7d',d:'Powers the BME680 from the Teensy 3.3 V rail, the same level as the I²C logic.'},
- gnd:{n:'GND → GND',c:'#918db3',d:'Common ground shared by the controller and the sensor.'},
- sda:{n:'SDA → I²C data',c:'#23e6c0',d:'Bidirectional data line on Teensy pin 18. Carries the readings for temperature, humidity, eCO₂ and VOC.'},
- scl:{n:'SCL → I²C clock',c:'#ffd166',d:'Clock line on Teensy pin 19. The Teensy drives it and the BME680 answers.'},
- teensy:{n:'Teensy 4',c:'#a994ff',d:'Central control logic. Reads the sensor, switches the LED relay, runs the fan and handles camera data.'},
- bme:{n:'BME680 sensor',c:'#a994ff',d:'Environmental sensing over a shared I²C bus at 3.3 V logic. Reports °C, %RH, eCO₂ ppm and VOC ppb.'},
- relay:{n:'Relay',c:'#a994ff',d:'The Teensy switches the LED for the growth environment through this relay.'},
- led:{n:'Blurple LED',c:'#7c5cff',d:'Constant spectral output. Fixed lighting is what keeps segmentation stable from day to day.'},
- fan:{n:'5 V fan',c:'#23e6c0',d:'Air circulation that simulates a breeze for the plant stems.'},
- cam:{n:'Top-down camera',c:'#ff6b7d',d:'Fixed geometry, standardized exposure and resolution. Sends frames for the ExG and HSV pipeline.'},
- pump:{n:'Submersible pump',c:'#918db3',d:'Drives the continuous nutrient recirculation loop from the external reservoir, with gravity-assisted return.'}
+ v33:{n:'VIN → 3.3 V',c:'#c4372b',d:'Powers the BME680 from the Teensy 3.3 V rail, the same level as the I²C logic.'},
+ gnd:{n:'GND → GND',c:'#131313',d:'Common ground shared by the controller and the sensor.'},
+ sda:{n:'SDA → I²C data',c:'#1f7a4d',d:'Bidirectional data line on Teensy pin 18. Carries the readings for temperature, humidity, eCO₂ and VOC.'},
+ scl:{n:'SCL → I²C clock',c:'#b8860b',d:'Clock line on Teensy pin 19. The Teensy drives it and the BME680 answers.'},
+ teensy:{n:'Teensy 4',c:'#55524c',d:'Central control logic. Reads the sensor, switches the LED relay, runs the fan and handles camera data.'},
+ bme:{n:'BME680 sensor',c:'#55524c',d:'Environmental sensing over a shared I²C bus at 3.3 V logic. Reports °C, %RH, eCO₂ ppm and VOC ppb.'},
+ relay:{n:'Relay',c:'#55524c',d:'The Teensy switches the LED for the growth environment through this relay.'},
+ led:{n:'Blurple LED',c:'#8a5cd6',d:'Constant spectral output. Fixed lighting is what keeps segmentation stable from day to day.'},
+ fan:{n:'5 V fan',c:'#1f7a4d',d:'Air circulation that simulates a breeze for the plant stems.'},
+ cam:{n:'Top-down camera',c:'#c4372b',d:'Fixed geometry, standardized exposure and resolution. Sends frames for the ExG and HSV pipeline.'},
+ pump:{n:'Submersible pump',c:'#131313',d:'Drives the continuous nutrient recirculation loop from the external reservoir, with gravity-assisted return.'}
 };
 const wchips=$('#wchips'),winfo=$('#winfo');
 ['v33','gnd','sda','scl','teensy','bme','relay','led','fan','cam','pump'].forEach(k=>{const b=document.createElement('button');b.className='chip';b.dataset.k=k;b.setAttribute('aria-pressed','false');b.innerHTML='<span class="sw" style="background:'+WIRES[k].c+'"></span>'+WIRES[k].n.split(' →')[0];b.onclick=()=>wsel(k);wchips.appendChild(b)});
-function wsel(k){const w=WIRES[k];winfo.innerHTML='<h3 style="color:'+w.c+';margin-bottom:6px">'+w.n+'</h3><p style="color:var(--mut)">'+w.d+'</p>';
+function wsel(k){const w=WIRES[k];winfo.innerHTML='<h3 style="margin-bottom:8px"><span class="sw" style="background:'+w.c+'"></span>'+w.n+'</h3><p style="color:var(--ink-2)">'+w.d+'</p>';
  wchips.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.k===k));
  document.querySelectorAll('svg [data-k]').forEach(e=>e.classList.toggle('on',e.dataset.k===k));}
 document.querySelectorAll('svg [data-k]').forEach(e=>e.addEventListener('click',()=>wsel(e.dataset.k)));
@@ -657,7 +661,7 @@ function runPipe(day){
  show(cv[4],m2);
  const o5=cv[5].createImageData(W,H);let px=0;
  for(let i=0;i<N;i++){const on=m2[i];px+=on;const edge=on&&(i%W===0||!m2[i-1]||!m2[i+1]||!m2[i-W]||!m2[i+W]);
-  if(edge)o5.data.set([35,230,192,255],i*4);else if(on)o5.data.set([d[i*4]*.5+18,d[i*4+1]*.5+115,d[i*4+2]*.5+96,255],i*4);else o5.data.set([d[i*4]*.35,d[i*4+1]*.35,d[i*4+2]*.35,255],i*4)}
+  if(edge)o5.data.set([255,255,255,255],i*4);else if(on)o5.data.set([d[i*4]*.5+18,d[i*4+1]*.5+115,d[i*4+2]*.5+96,255],i*4);else o5.data.set([d[i*4]*.35,d[i*4+1]*.35,d[i*4+2]*.35,255],i*4)}
  cv[5].putImageData(o5,0,0);
  const cm=px*CAL,g=A*cm+B;
  $('#rPx').innerHTML=px.toLocaleString()+'<small>px</small>';$('#rCm').innerHTML=cm.toFixed(1)+'<small>cm&sup2;</small>';$('#rG').innerHTML=g.toFixed(1)+'<small>g</small>';
@@ -665,14 +669,14 @@ function runPipe(day){
 function drawGrowth(day){const c=$('#growth'),[x,w,h]=setup(c);const P={l:42,r:14,t:12,b:30},pw=w-P.l-P.r,ph=h-P.t-P.b;
  x.font='10px '+css('--f-mono');x.textBaseline='middle';
  const ymax=Math.ceil((A*9500*CAL*1.05+B)/5)*5;
- for(let i=0;i<=4;i++){const yy=P.t+ph-ph*i/4;x.strokeStyle='rgba(150,132,255,.15)';x.beginPath();x.moveTo(P.l,yy);x.lineTo(w-P.r,yy);x.stroke();x.fillStyle=css('--mut');x.textAlign='right';x.fillText((ymax*i/4).toFixed(0)+' g',P.l-6,yy)}
- x.textAlign='center';[1,7,14,21].forEach(dd=>{x.fillStyle=css('--mut');x.fillText('d'+dd,P.l+pw*(dd-1)/20,h-12)});
+ for(let i=0;i<=4;i++){const yy=P.t+ph-ph*i/4;x.strokeStyle='rgba(19,19,19,.1)';x.beginPath();x.moveTo(P.l,yy);x.lineTo(w-P.r,yy);x.stroke();x.fillStyle=css('--ink-3');x.textAlign='right';x.fillText((ymax*i/4).toFixed(0)+' g',P.l-6,yy)}
+ x.textAlign='center';[1,7,14,21].forEach(dd=>{x.fillStyle=css('--ink-3');x.fillText('d'+dd,P.l+pw*(dd-1)/20,h-12)});
  const val=dd=>{const g=growth(dd);return A*(9500*g*.98+80)*CAL+B};
  x.beginPath();for(let dd=1;dd<=21;dd+=.25){const px=P.l+pw*(dd-1)/20,py=P.t+ph-ph*val(dd)/ymax;dd===1?x.moveTo(px,py):x.lineTo(px,py)}
- x.strokeStyle=css('--teal');x.lineWidth=2.5;x.stroke();
- x.lineTo(P.l+pw,P.t+ph);x.lineTo(P.l,P.t+ph);const gr=x.createLinearGradient(0,P.t,0,P.t+ph);gr.addColorStop(0,'rgba(35,230,192,.28)');gr.addColorStop(1,'rgba(35,230,192,0)');x.fillStyle=gr;x.fill();
- const mx=P.l+pw*(day-1)/20,my=P.t+ph-ph*val(day)/ymax;x.strokeStyle='rgba(169,148,255,.6)';x.setLineDash([4,4]);x.lineWidth=1;x.beginPath();x.moveTo(mx,P.t);x.lineTo(mx,P.t+ph);x.stroke();x.setLineDash([]);
- x.fillStyle='#fff';x.beginPath();x.arc(mx,my,5,0,7);x.fill();x.strokeStyle=css('--teal');x.lineWidth=2;x.stroke()}
+ x.strokeStyle=css('--accent-line');x.lineWidth=2.5;x.stroke();
+ x.lineTo(P.l+pw,P.t+ph);x.lineTo(P.l,P.t+ph);x.fillStyle=css('--accent-wash');x.fill();
+ const mx=P.l+pw*(day-1)/20,my=P.t+ph-ph*val(day)/ymax;x.strokeStyle='rgba(19,19,19,.35)';x.setLineDash([4,4]);x.lineWidth=1;x.beginPath();x.moveTo(mx,P.t);x.lineTo(mx,P.t+ph);x.stroke();x.setLineDash([]);
+ x.fillStyle=css('--paper');x.beginPath();x.arc(mx,my,5,0,7);x.fill();x.strokeStyle=css('--ink');x.lineWidth=2;x.stroke()}
 function schedule(d){renderDay=d;if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;runPipe(renderDay)})}
 const dayEl=$('#day');dayEl.oninput=()=>schedule(+dayEl.value);
 let playing=false,pt=null;
@@ -681,7 +685,7 @@ $('#play').onclick=()=>{playing=!playing;$('#playIcon').setAttribute('d',playing
 
 /* ================= CHARTS ================= */
 function setup(c){const dpr=Math.min(devicePixelRatio||1,2),r=c.getBoundingClientRect(),w=r.width||300,h=r.height||200;c.width=w*dpr;c.height=h*dpr;const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);return[x,w,h]}
-const mut=()=>css('--mut'),grd='rgba(150,132,255,.15)';
+const mut=()=>css('--ink-3'),grd='rgba(19,19,19,.1)';
 function frameAxes(x,w,h,P,yl,yr,xt){const pw=w-P.l-P.r,ph=h-P.t-P.b;x.font='10px '+css('--f-mono');x.textBaseline='middle';
  for(let i=0;i<=4;i++){const yy=P.t+ph-ph*i/4;x.strokeStyle=grd;x.lineWidth=1;x.beginPath();x.moveTo(P.l,yy);x.lineTo(w-P.r,yy);x.stroke();x.fillStyle=mut();
   x.textAlign='right';x.fillText(yl.fmt(yl.min+(yl.max-yl.min)*i/4),P.l-6,yy);if(yr){x.textAlign='left';x.fillText(yr.fmt(yr.min+(yr.max-yr.min)*i/4),w-P.r+6,yy)}}
@@ -698,28 +702,27 @@ for(let i=0;i<NP;i++){const t=i/4,ph=Math.sin(t/22*Math.PI*2+.6),saw=((t%22)/22)
 function clampN(v,a,b){return Math.min(b,Math.max(a,v))}
 function drawCharts(){
  {const[x,w,h]=setup($('#cClimate'));const P={l:36,r:36,t:24,b:26},yl={min:24,max:32,fmt:v=>v.toFixed(0)},yr={min:40,max:52,fmt:v=>v.toFixed(0)};
-  const{pw,ph}=frameAxes(x,w,h,P,yl,yr,xt72);series(x,P,pw,ph,rh,40,52,css('--amber'));series(x,P,pw,ph,temp,24,32,css('--blurple'),2);
-  x.fillStyle=css('--mut');x.textAlign='left';x.fillText('°C',4,P.t+2);x.textAlign='right';x.fillText('%RH',w-2,6)}
+  const{pw,ph}=frameAxes(x,w,h,P,yl,yr,xt72);series(x,P,pw,ph,rh,40,52,css('--ink-3'));series(x,P,pw,ph,temp,24,32,css('--accent-line'),2);
+  x.fillStyle=css('--ink-3');x.textAlign='left';x.fillText('°C',4,P.t+2);x.textAlign='right';x.fillText('%RH',w-2,6)}
  {const[x,w,h]=setup($('#cAir'));const P={l:40,r:40,t:24,b:26},yl={min:0,max:250,fmt:v=>v.toFixed(0)},yr={min:400,max:750,fmt:v=>v.toFixed(0)};
-  const{pw,ph}=frameAxes(x,w,h,P,yl,yr,xt72);series(x,P,pw,ph,co2,400,750,css('--red'),1.3);series(x,P,pw,ph,tvoc,0,250,css('--teal'),1.5);
-  x.fillStyle=css('--mut');x.textAlign='left';x.fillText('ppb',4,6);x.textAlign='right';x.fillText('ppm',w-2,6)}
+  const{pw,ph}=frameAxes(x,w,h,P,yl,yr,xt72);series(x,P,pw,ph,co2,400,750,css('--ink-3'),1.3);series(x,P,pw,ph,tvoc,0,250,css('--accent-line'),1.75);
+  x.fillStyle=css('--ink-3');x.textAlign='left';x.fillText('ppb',4,6);x.textAlign='right';x.fillText('ppm',w-2,6)}
  {const[x,w,h]=setup($('#cMape'));const P={l:34,r:12,t:12,b:28},yl={min:0,max:16,fmt:v=>v.toFixed(0)};const{pw,ph}=frameAxes(x,w,h,P,yl,null,[]);
   const v=[5.1,7.6,7.8,6.6,6.6,7.6],bw=pw/6;
-  v.forEach((m,i)=>{const bh=ph*m/16,bx=P.l+bw*i+bw*.18,by=P.t+ph-bh,g=x.createLinearGradient(0,by,0,by+bh);g.addColorStop(0,css('--glow'));g.addColorStop(1,css('--blurple'));x.fillStyle=g;x.beginPath();x.roundRect?x.roundRect(bx,by,bw*.64,bh,[5,5,0,0]):x.rect(bx,by,bw*.64,bh);x.fill();
-   x.fillStyle=css('--fg');x.textAlign='center';x.fillText(m.toFixed(1),bx+bw*.32,by-9);x.fillStyle=mut();x.fillText('T'+(i+1),bx+bw*.32,h-P.b+16)});
-  const ty=P.t+ph-ph*15/16;x.strokeStyle=css('--amber');x.setLineDash([5,4]);x.beginPath();x.moveTo(P.l,ty);x.lineTo(w-P.r,ty);x.stroke();x.setLineDash([]);x.fillStyle=css('--amber');x.textAlign='right';x.fillText('target 15%',w-P.r,ty-8);
-  const my=P.t+ph-ph*6.88/16;x.strokeStyle='rgba(236,233,255,.5)';x.setLineDash([2,4]);x.beginPath();x.moveTo(P.l,my);x.lineTo(w-P.r,my);x.stroke();x.setLineDash([])}
+  v.forEach((m,i)=>{const bh=ph*m/16,bx=P.l+bw*i+bw*.18,by=P.t+ph-bh;x.fillStyle=css('--ink');x.fillRect(bx,by,bw*.64,bh);
+   x.fillStyle=css('--ink');x.textAlign='center';x.fillText(m.toFixed(1),bx+bw*.32,by-9);x.fillStyle=mut();x.fillText('T'+(i+1),bx+bw*.32,h-P.b+16)});
+  const ty=P.t+ph-ph*15/16;x.strokeStyle=css('--accent-line');x.setLineDash([5,4]);x.beginPath();x.moveTo(P.l,ty);x.lineTo(w-P.r,ty);x.stroke();x.setLineDash([]);x.fillStyle=css('--accent-line');x.textAlign='right';x.fillText('target 15%',w-P.r,ty-8);
+  const my=P.t+ph-ph*6.88/16;x.strokeStyle='rgba(19,19,19,.4)';x.setLineDash([2,4]);x.beginPath();x.moveTo(P.l,my);x.lineTo(w-P.r,my);x.stroke();x.setLineDash([])}
  {const[x,w,h]=setup($('#cScatter'));const P={l:38,r:14,t:12,b:34},lo=8,hi=28;const yl={min:lo,max:hi,fmt:v=>v.toFixed(0)};
   const{pw,ph}=frameAxes(x,w,h,P,yl,null,[8,13,18,23,28].map(v=>({l:v+'',v:(v-lo)/(hi-lo)})));
   const X=v=>P.l+pw*(v-lo)/(hi-lo),Y=v=>P.t+ph-ph*(v-lo)/(hi-lo);
-  x.strokeStyle='rgba(236,233,255,.35)';x.setLineDash([5,4]);x.beginPath();x.moveTo(X(lo),Y(lo));x.lineTo(X(hi),Y(hi));x.stroke();x.setLineDash([]);
+  x.strokeStyle='rgba(19,19,19,.35)';x.setLineDash([5,4]);x.beginPath();x.moveTo(X(lo),Y(lo));x.lineTo(X(hi),Y(hi));x.stroke();x.setLineDash([]);
   const M=[12,14.5,16.5,18,20.5,22.5],e=[5.1,7.6,7.8,6.6,6.6,7.6],s=[-1,1,-1,1,-1,1];
-  M.forEach((m,i)=>{const p=m*(1+s[i]*e[i]/100);const g=x.createRadialGradient(X(m),Y(p),0,X(m),Y(p),12);g.addColorStop(0,'rgba(124,92,255,.5)');g.addColorStop(1,'rgba(124,92,255,0)');x.fillStyle=g;x.fillRect(X(m)-12,Y(p)-12,24,24);
-   x.fillStyle=css('--glow');x.beginPath();x.arc(X(m),Y(p),5,0,7);x.fill();x.fillStyle=mut();x.textAlign='left';x.fillText('T'+(i+1),X(m)+8,Y(p)+(s[i]>0?-8:10))});
+  M.forEach((m,i)=>{const p=m*(1+s[i]*e[i]/100);x.fillStyle=css('--ink');x.beginPath();x.arc(X(m),Y(p),5,0,7);x.fill();x.fillStyle=mut();x.textAlign='left';x.fillText('T'+(i+1),X(m)+8,Y(p)+(s[i]>0?-8:10))});
   x.fillStyle=mut();x.textAlign='center';x.fillText('measured (g)',P.l+pw/2,h-6);x.save();x.translate(9,P.t+ph/2);x.rotate(-Math.PI/2);x.fillText('predicted (g)',0,0);x.restore()}
 }
 /* live feed */
-const FEED=[{k:'Temperature',u:'°C',min:24.5,max:31,v:27.8,dp:1,col:'--blurple'},{k:'Humidity',u:'%RH',min:40,max:52,v:46,dp:1,col:'--amber'},{k:'eCO₂',u:'ppm',min:400,max:750,v:480,dp:0,col:'--red'},{k:'TVOC',u:'ppb',min:30,max:230,v:70,dp:0,col:'--teal'}];
+const FEED=[{k:'Temperature',u:'°C',min:24.5,max:31,v:27.8,dp:1,col:'--ink'},{k:'Humidity',u:'%RH',min:40,max:52,v:46,dp:1,col:'--ink'},{k:'eCO₂',u:'ppm',min:400,max:750,v:480,dp:0,col:'--ink'},{k:'TVOC',u:'ppb',min:30,max:230,v:70,dp:0,col:'--ink'}];
 const live=$('#live');FEED.forEach((f,i)=>{f.h=[];f.mid=(f.min+f.max)/2;for(let j=0;j<40;j++)f.h.push(f.v);const t=document.createElement('div');t.className='tile';t.innerHTML='<span>'+f.k+'</span><b>--<small>'+f.u+'</small></b><canvas></canvas>';live.appendChild(t);f.el=t.querySelector('b');f.cv=t.querySelector('canvas')});
 function feedStep(){FEED.forEach(f=>{const sp=(f.max-f.min);f.v=clampN(f.v+(Math.random()-.5)*sp*.07+(f.mid-f.v)*.03,f.min,f.max);f.h.push(f.v);f.h.shift();f.el.innerHTML=f.v.toFixed(f.dp)+'<small>'+f.u+'</small>';
   const[x,w,h]=setup(f.cv);x.beginPath();f.h.forEach((v,i)=>{const px=w*i/39,py=h-3-(h-8)*(v-f.min)/(f.max-f.min);i?x.lineTo(px,py):x.moveTo(px,py)});x.strokeStyle=css(f.col);x.lineWidth=1.6;x.stroke();
